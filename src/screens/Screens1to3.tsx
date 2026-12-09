@@ -5,7 +5,7 @@ import { CtaButton } from '../components/CtaButton';
 import { ScreenFrame } from '../components/ScreenFrame';
 import { TextField } from '../components/TextField';
 import type { PetType } from '../data/requirements';
-import { at } from '../lib/layout';
+import { at, ERROR_FONT, px } from '../lib/layout';
 import type { Action, GameState } from '../state';
 
 type P = { s: GameState; dispatch: React.Dispatch<Action> };
@@ -18,11 +18,16 @@ export function Welcome({ dispatch }: P) {
   );
 }
 
+/** Letters in any language, with spaces, apostrophes, hyphens and dots between them (D'Artagnan, Mary-Jane, Dr. Paws). No digits or other symbols. */
+const VALID_NAME = /^\p{L}[\p{L}\p{M} '’.-]*$/u;
+
 export function PetName({ s, dispatch }: P) {
   const [error, setError] = useState<string | null>(null);
   const next = () => {
-    if (!s.name.trim()) return setError("Please enter your pet's name");
-    dispatch({ type: 'set', patch: { name: s.name.trim() } });
+    const name = s.name.trim().replace(/\s+/g, ' ');
+    if (!name) return setError("Please enter your pet's name");
+    if (!VALID_NAME.test(name)) return setError('Letters only, no numbers or symbols');
+    dispatch({ type: 'set', patch: { name } });
     dispatch({ type: 'go', step: 3 });
   };
   return (
@@ -78,7 +83,7 @@ export function PetDetails({ s, dispatch }: P) {
           );
         })}
       </div>
-      {error && <p className="field-error field-error--onRed" style={{ ...at(137, 1450, 1168), fontSize: 'calc(var(--u) * 40)' }} role="alert">{error}</p>}
+      {error && <p className="field-error field-error--onRed center" style={{ ...at(100, 2085, 1249), fontSize: px(ERROR_FONT) }} role="alert">{error}</p>}
       <TextField
         label="What breed are they?"
         tone="onRed"

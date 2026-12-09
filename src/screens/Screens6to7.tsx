@@ -2,7 +2,7 @@ import { animate, motion, useMotionValue, useTransform } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { CssButton } from '../components/CtaButton';
 import { ScreenFrame } from '../components/ScreenFrame';
-import { IS_KIOSK } from '../lib/kiosk';
+import { RESULT_TIMEOUT_MS } from '../lib/kiosk';
 import { at, px, RED } from '../lib/layout';
 import { logBowlCalculation } from '../lib/explain';
 import { scoreBowl } from '../lib/score';
@@ -97,6 +97,11 @@ export function Result({ s, dispatch }: P) {
   useEffect(() => {
     if (s.pet && score) logBowlCalculation(s.pet, s.ingredients, score, s.guess);
   }, [s.pet, s.ingredients, s.guess, score]);
+  // Back to the welcome screen if nobody taps PLAY AGAIN within 60 s (phone and kiosk alike).
+  useEffect(() => {
+    const t = setTimeout(() => dispatch({ type: 'reset' }), RESULT_TIMEOUT_MS);
+    return () => clearTimeout(t);
+  }, [dispatch]);
   if (!score || !s.pet) return null;
 
   return (
@@ -117,10 +122,6 @@ export function Result({ s, dispatch }: P) {
         <NumberBoxInline value={score.required} delay={1.45} />
         <span> nutrients</span>
       </motion.div>
-
-      {IS_KIOSK ? null : (
-        <a className="hotspot" style={at(105, 1865, 1245, 235)} href="https://www.royalcanin.com/in" target="_blank" rel="noreferrer" aria-label="Visit royalcanin.com/in" />
-      )}
 
       <CssButton label="PLAY AGAIN" x={410} y={2200} w={630} h={180} delay={2.2} onClick={() => dispatch({ type: 'reset' })} />
     </ScreenFrame>

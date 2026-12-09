@@ -36,8 +36,10 @@ Launch on the device: set the display to Portrait, then run `kiosk/start-kiosk.b
 Open the app once with `?kiosk=1` (remembered on that device; `?kiosk=0` turns it off). This:
 - shows a built-in on-screen keyboard (the OS keyboard is unreliable in kiosk browsers),
 - resets to the welcome screen after 60 s without touches (`IDLE_RESET_MS` in `src/lib/kiosk.ts`),
-- hides the cursor, blocks the right-click menu, and disables the outbound royalcanin.com link,
+- hides the cursor, blocks the right-click menu,
 - goes fullscreen on the first touch (if Chrome was not started with `--kiosk`).
+
+On every device (kiosk or not) the result screen returns to the welcome screen after 60 s if PLAY AGAIN is not tapped (`RESULT_TIMEOUT_MS` in `src/lib/kiosk.ts`).
 
 
 ## How it scales

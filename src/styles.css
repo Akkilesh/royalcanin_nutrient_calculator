@@ -98,7 +98,7 @@ button { font: inherit; color: inherit; }
 .field--onRed:focus { box-shadow: 0 0 0 calc(var(--u) * 8) rgba(255, 255, 255, 0.25); }
 .field::placeholder { opacity: 0.4; color: inherit; }
 
-.field-error { margin: 0; font-weight: 600; }
+.field-error { margin: 0; font-weight: 700; line-height: 1.15; }
 .field-error--onWhite { color: var(--red); }
 .field-error--onRed { color: #fff; }
 .center { text-align: center; }

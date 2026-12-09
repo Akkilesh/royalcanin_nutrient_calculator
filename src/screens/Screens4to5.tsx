@@ -5,7 +5,7 @@ import { DrawnTile } from '../components/DrawnTile';
 import { CtaButton } from '../components/CtaButton';
 import { ScreenFrame } from '../components/ScreenFrame';
 import { INGREDIENTS } from '../data/ingredients';
-import { at, px, RED } from '../lib/layout';
+import { at, ERROR_FONT, px, RED } from '../lib/layout';
 import type { Action, GameState } from '../state';
 
 type P = { s: GameState; dispatch: React.Dispatch<Action> };
@@ -42,7 +42,7 @@ export function PickIngredients({ s, dispatch }: P) {
       })}
       <AnimatePresence>
         {error && (
-          <motion.p className="field-error field-error--onWhite center" style={{ ...at(100, 2468, 1249), fontSize: px(42) }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="alert">
+          <motion.p className="field-error field-error--onWhite center" style={{ ...at(100, 2440, 1249), fontSize: px(ERROR_FONT) }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="alert">
             {error}
           </motion.p>
         )}

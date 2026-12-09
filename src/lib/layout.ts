@@ -21,3 +21,6 @@ export function at(x: number, y: number, w?: number, h?: number): React.CSSPrope
 export const asset = (name: string) => `${import.meta.env.BASE_URL}assets/${name}`;
 
 export const RED = '#ED001A';
+
+/** Validation message size, in reference px (shared by every screen). */
+export const ERROR_FONT = 56;

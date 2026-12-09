@@ -9,3 +9,5 @@ if (param === '0') localStorage.removeItem(KEY);
 
 export const IS_KIOSK = localStorage.getItem(KEY) === '1';
 export const IDLE_RESET_MS = 60_000;
+/** The result screen returns to the start after this long without PLAY AGAIN, on every device. */
+export const RESULT_TIMEOUT_MS = 60_000;

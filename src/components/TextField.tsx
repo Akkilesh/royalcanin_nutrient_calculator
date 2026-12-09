@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useAnimate } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { IS_KIOSK } from '../lib/kiosk';
-import { at, px } from '../lib/layout';
+import { at, ERROR_FONT, px } from '../lib/layout';
 import { OnScreenKeyboard } from './OnScreenKeyboard';
 
 interface Props {
@@ -55,7 +55,7 @@ export function TextField({ value, onChange, onSubmit, x, y, w, h, tone, label, 
         {error && (
           <motion.p
             className={`field-error field-error--${tone}`}
-            style={{ ...at(x, y + h + 14, w), fontSize: px(40) }}
+            style={{ ...at(x, y + h + 14, w), fontSize: px(ERROR_FONT) }}
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
