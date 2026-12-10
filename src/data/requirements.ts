@@ -4,8 +4,11 @@
  *  - Puppy  = Dog "Growth & Reproduction"     Dog    = Dog "Adult Maintenance"
  *  - Kitten = Cat "Growth & Reproduction"     Cat    = Cat "Adult Maintenance"
  * `null` minimum = ND (not determined) → the nutrient is not counted for that life stage.
- * Ca:P ratios are not counted. Cat Copper and Taurine have extruded AND canned rows: each row counts
- * as its own nutrient and both are checked against the same ingredient value.
+ * Ca:P ratios are not counted.
+ * Cat & Kitten use the client's 41-nutrient list: each nutrient counted once (Copper and Taurine use the
+ * extruded minimum), and the combined rows Methionine-cystine, Phenylalanine-tyrosine and EPA + DHA are
+ * not counted as nutrients of their own. Alpha-linolenic acid is ND for adult cats in AAFCO; the kitten
+ * minimum is used so the adult Cat list is the same 41.
  */
 import type { NutrientKey } from './ingredients';
 
@@ -73,17 +76,14 @@ const CAT: Row[] = [
   ['leu', 'Leucine', '%', 1.28, 1.24],
   ['lys', 'Lysine', '%', 1.2, 0.83],
   ['met', 'Methionine', '%', 0.62, 0.2, 1.5, 1.5],
-  ['metCys', 'Methionine-cystine', '%', 1.1, 0.4],
   ['phe', 'Phenylalanine', '%', 0.52, 0.42],
-  ['pheTyr', 'Phenylalanine-tyrosine', '%', 1.92, 1.53],
   ['thr', 'Threonine', '%', 0.73, 0.73],
   ['trp', 'Tryptophan', '%', 0.25, 0.16, 1.7, 1.7],
   ['val', 'Valine', '%', 0.64, 0.62],
   ['fat', 'Crude Fat', '%', 9.0, 9.0],
   ['linoleic', 'Linoleic acid', '%', 0.6, 0.6],
-  ['ala', 'alpha-Linolenic acid', '%', 0.02, null],
+  ['ala', 'alpha-Linolenic acid', '%', 0.02, 0.02], // adult is ND in AAFCO: kitten minimum used so Cat also counts 41
   ['ara', 'Arachidonic acid', '%', 0.02, 0.02],
-  ['epaDha', 'EPA + DHA', '%', 0.012, null],
   ['ca', 'Calcium', '%', 1.0, 0.6],
   ['p', 'Phosphorus', '%', 0.8, 0.5],
   ['k', 'Potassium', '%', 0.6, 0.6],
@@ -91,8 +91,7 @@ const CAT: Row[] = [
   ['cl', 'Chloride', '%', 0.3, 0.3],
   ['mg', 'Magnesium', '%', 0.08, 0.04],
   ['fe', 'Iron', 'mg/kg', 80, 80],
-  ['cu', 'Copper (extruded)', 'mg/kg', 15, 5],
-  ['cu', 'Copper (canned)', 'mg/kg', 8.4, 5],
+  ['cu', 'Copper', 'mg/kg', 15, 5], // extruded minimum (canned 8.4 / 5 not used)
   ['mn', 'Manganese', 'mg/kg', 7.6, 7.6],
   ['zn', 'Zinc', 'mg/kg', 75, 75],
   ['iodine', 'Iodine', 'mg/kg', 1.8, 0.6],
@@ -110,8 +109,7 @@ const CAT: Row[] = [
   ['biotin', 'Biotin', 'mg/kg', 0.07, 0.07],
   ['b12', 'Vitamin B12', 'mg/kg', 0.02, 0.02],
   ['choline', 'Choline', 'mg/kg', 2400, 2400],
-  ['taurine', 'Taurine (extruded)', '%', 0.1, 0.1],
-  ['taurine', 'Taurine (canned)', '%', 0.2, 0.2],
+  ['taurine', 'Taurine', '%', 0.1, 0.1], // extruded minimum (canned 0.2 not used)
 ];
 
 function build(rows: Row[], stage: 'growth' | 'adult'): Requirement[] {
@@ -126,6 +124,6 @@ function build(rows: Row[], stage: 'growth' | 'adult'): Requirement[] {
 export const REQUIREMENTS: Record<PetType, Requirement[]> = {
   puppy: build(DOG, 'growth'), // 40 nutrients
   dog: build(DOG, 'adult'), // 38 nutrients
-  kitten: build(CAT, 'growth'), // 46 nutrients
-  cat: build(CAT, 'adult'), // 44 nutrients
+  kitten: build(CAT, 'growth'), // 41 nutrients
+  cat: build(CAT, 'adult'), // 41 nutrients
 };

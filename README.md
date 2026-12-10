@@ -59,8 +59,9 @@ has it?     = bowl value >= minimum  AND  (no maximum OR bowl value <= maximum)
 bowl score  = number of rows that pass
 ```
 
-- `src/data/requirements.ts`: the AAFCO tables. Kitten = **46**, Cat = **44** (Copper and Taurine extruded + canned
-  each count as separate nutrients; ND rows are not counted). Puppy = **40**, Dog = **38** (ratio rows such as Ca:P and the 30:1 fatty-acid ratio are not counted).
+- `src/data/requirements.ts`: the AAFCO tables. Kitten = **41**, Cat = **41** (client's list: each nutrient once,
+  Copper and Taurine use the extruded minimum, Met-Cys / Phe-Tyr / EPA+DHA not counted separately, adult alpha-linolenic
+  acid uses the kitten minimum). Puppy = **40**, Dog = **38** (ratio rows such as Ca:P and the 30:1 fatty-acid ratio are not counted).
 - **Ingredient data** comes from the client sheet `data/nutrient-sheet.html` (per 100 g DM). To update it, replace that
   file and run `npm run nutrients`. That regenerates `src/data/sheet.generated.ts` with exact values; never edit it by hand.
   The importer fixes unit labels that don't match the numbers (each fix is marked `// sheet says "g"`), and blank/#N/A cells
