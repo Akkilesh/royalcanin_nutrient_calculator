@@ -4,7 +4,9 @@
  *  - Puppy  = Dog "Growth & Reproduction"     Dog    = Dog "Adult Maintenance"
  *  - Kitten = Cat "Growth & Reproduction"     Cat    = Cat "Adult Maintenance"
  * `null` minimum = ND (not determined) → the nutrient is not counted for that life stage.
- * Ca:P ratios are not counted.
+ * Ca:P ratios are not counted. Every pet counts each nutrient once: the combined rows Methionine-cystine,
+ * Phenylalanine-tyrosine and EPA + DHA are not counted as nutrients of their own (they would count
+ * Methionine, Phenylalanine and the fatty acids twice).
  * Cat & Kitten use the client's 41-nutrient list: each nutrient counted once (Copper and Taurine use the
  * extruded minimum), and the combined rows Methionine-cystine, Phenylalanine-tyrosine and EPA + DHA are
  * not counted as nutrients of their own. Alpha-linolenic acid is ND for adult cats in AAFCO; the kitten
@@ -33,16 +35,13 @@ const DOG: Row[] = [
   ['leu', 'Leucine', '%', 1.29, 0.68],
   ['lys', 'Lysine', '%', 0.9, 0.63],
   ['met', 'Methionine', '%', 0.35, 0.33],
-  ['metCys', 'Methionine-cystine', '%', 0.7, 0.65],
   ['phe', 'Phenylalanine', '%', 0.83, 0.45],
-  ['pheTyr', 'Phenylalanine-tyrosine', '%', 1.3, 0.74],
   ['thr', 'Threonine', '%', 1.04, 0.48],
   ['trp', 'Tryptophan', '%', 0.2, 0.16],
   ['val', 'Valine', '%', 0.68, 0.49],
   ['fat', 'Crude Fat', '%', 8.5, 5.5],
   ['linoleic', 'Linoleic acid', '%', 1.3, 1.1],
   ['ala', 'alpha-Linolenic acid', '%', 0.08, null],
-  ['epaDha', 'EPA + DHA', '%', 0.05, null],
   ['ca', 'Calcium', '%', 1.2, 0.5, 1.8, 2.5],
   ['p', 'Phosphorus', '%', 1.0, 0.4, 1.6, 1.6],
   ['k', 'Potassium', '%', 0.6, 0.6],
@@ -122,8 +121,8 @@ function build(rows: Row[], stage: 'growth' | 'adult'): Requirement[] {
 }
 
 export const REQUIREMENTS: Record<PetType, Requirement[]> = {
-  puppy: build(DOG, 'growth'), // 40 nutrients
-  dog: build(DOG, 'adult'), // 38 nutrients
+  puppy: build(DOG, 'growth'), // 37 nutrients
+  dog: build(DOG, 'adult'), // 36 nutrients
   kitten: build(CAT, 'growth'), // 41 nutrients
   cat: build(CAT, 'adult'), // 41 nutrients
 };
