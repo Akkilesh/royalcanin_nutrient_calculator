@@ -5,7 +5,7 @@ import { at, px, RED } from '../lib/layout';
  * red two-line label). Used for Chicken, which is not in the supplied artwork.
  * Replace with the designer's art when available.
  */
-export function DrawnTile({ x, y, name }: { x: number; y: number; name: string }) {
+export function DrawnTile({ x, y, name, grams }: { x: number; y: number; name: string; grams: number }) {
   const d = 216; // circle diameter in reference px, same as the artwork
   return (
     <>
@@ -25,7 +25,7 @@ export function DrawnTile({ x, y, name }: { x: number; y: number; name: string }
       <span className="drawn-label" style={{ ...at(x - 160, y + 130, 320), fontSize: px(42) }} aria-hidden>
         {name}
         <br />
-        (100 Gms)
+        ({grams} Gms)
       </span>
     </>
   );

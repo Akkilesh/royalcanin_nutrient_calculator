@@ -1,36 +1,15 @@
-import { INGREDIENT_BY_ID, type Amount, type IngredientId, type Values } from '../data/ingredients';
-import type { PetType, Requirement } from '../data/requirements';
-import { ingredientValue, toAafco, type BowlScore } from './score';
+import { INGREDIENT_BY_ID, PORTION_G, type IngredientId } from '../data/ingredients';
+import type { PetType } from '../data/requirements';
+import { ingredientValue, type BowlScore } from './score';
 
 const STAGE: Record<PetType, string> = {
-  puppy: 'AAFCO Dog — Growth & Reproduction',
-  dog: 'AAFCO Dog — Adult Maintenance',
-  kitten: 'AAFCO Cat — Growth & Reproduction',
-  cat: 'AAFCO Cat — Adult Maintenance',
+  puppy: 'AAFCO Puppy (Dog — Growth)',
+  dog: 'AAFCO Dog (Adult)',
+  kitten: 'AAFCO Kitten (Cat — Growth)',
+  cat: 'AAFCO Cat (Adult)',
 };
 
 const num = (n: number) => (n === 0 ? '0' : Math.abs(n) >= 1000 ? n.toFixed(1) : String(+n.toPrecision(6)));
-const show = (a: Amount | undefined) => (a ? `${a[0]} ${a[1]}` : 'N/A');
-const has = (a: Amount | undefined) => a != null;
-
-/** What the sheet gives for this row, and how it becomes one number in the AAFCO unit. */
-function describe(v: Values, r: Requirement): string {
-  const part = (label: string, a: Amount | undefined) => `${label} ${show(a)}${a ? ` (=${num(toAafco(a, r.unit))})` : ' (=0)'}`;
-  if (r.key === 'metCys' && !has(v.metCys)) return `${part('Met', v.met)} + ${part('Cys', v.cys)}`;
-  if (r.key === 'pheTyr' && !has(v.pheTyr)) return `${part('Phe', v.phe)} + ${part('Tyr', v.tyr)}`;
-  if (r.key === 'epaDha' && (has(v.epa) || has(v.dha))) return `${part('EPA', v.epa)} + ${part('DHA', v.dha)}`;
-  const a = v[r.key];
-  return a ? `${show(a)}` : 'N/A (counts as 0)';
-}
-
-const CONVERSIONS = [
-  'g per 100 g DM      → %      : same number',
-  'mg per 100 g DM     → %      : ÷ 1000',
-  'mg per 100 g DM     → mg/kg  : × 10',
-  'µg per 100 g DM     → mg/kg  : ÷ 100',
-  'IU per 100 g DM     → IU/kg  : × 10',
-  'N/A (blank in sheet) → 0',
-];
 
 let lastLogged = '';
 
@@ -41,38 +20,33 @@ export function logBowlCalculation(pet: PetType, ids: IngredientId[], score: Bow
   lastLogged = key;
 
   const ings = ids.map((id) => INGREDIENT_BY_ID[id]);
+  const factor = PORTION_G / 100;
   const title = `Build A Bowl — ${pet.toUpperCase()} — ${ings.map((i) => i.name).join(' + ')} → ${score.met} / ${score.required} nutrients`;
 
   console.group(`%c${title}`, 'color:#ED001A;font-weight:bold;font-size:14px');
   console.log(
     `%cHow it is calculated`,
     'font-weight:bold',
-    `\n• Pet: ${pet} → requirements from ${STAGE[pet]} (${score.required} nutrients)` +
-      `\n• Ingredients: ${ings.map((i) => `${i.name} (100 g, dry-matter basis)`).join(' + ')}` +
-      `\n• For each nutrient: convert each ingredient's sheet value to the AAFCO unit, then` +
-      `\n      bowl value = ${ings.map((i) => i.name).join(' + ')}` +
-      `\n      has it ✅ if bowl value ≥ minimum  AND  (no maximum OR bowl value ≤ maximum)` +
-      `\n• Unit conversions:\n      ${CONVERSIONS.join('\n      ')}`,
+    `\n• Pet: ${pet} → minimums from ${STAGE[pet]} (${score.required} nutrients, per 100 g dry matter)` +
+      `\n• Ingredients: ${ings.map((i) => `${i.name} (${PORTION_G} g)`).join(' + ')} = ${PORTION_G * ings.length} g bowl` +
+      `\n• Sheet values are per 100 g DM of each ingredient, in the same unit as the minimum. For each nutrient:` +
+      `\n      bowl value = ${ings.map((i) => `${i.name} × ${factor}`).join(' + ')}` +
+      `\n      has it ✅ if bowl value ≥ minimum`,
   );
 
   const rows = score.details.map((d, i) => {
-    const row: Record<string, string | number> = { '#': i + 1, Nutrient: d.label, 'AAFCO unit': d.unit };
+    const row: Record<string, string | number> = { '#': i + 1, Nutrient: d.label, Unit: d.unit };
     const sumParts: string[] = [];
     for (const ing of ings) {
       const v = ingredientValue(ing.values, d);
-      row[`${ing.name} (sheet)`] = describe(ing.values, d);
-      row[`${ing.name} → ${d.unit}`] = num(v);
+      row[`${ing.name} /100 g`] = num(ing.values[d.key] ?? 0);
+      row[`${ing.name} × ${factor}`] = num(v);
       sumParts.push(num(v));
     }
     row['Bowl = sum'] = `${sumParts.join(' + ')} = ${num(d.value)}`;
     row.Min = d.min;
-    row.Max = d.max ?? '—';
     row.Result = d.met ? '✅ YES' : '❌ NO';
-    row.Why = d.met
-      ? `${num(d.value)} ≥ ${d.min}${d.max !== undefined ? ` and ≤ ${d.max}` : ''}`
-      : d.value < d.min
-        ? `${num(d.value)} < min ${d.min}`
-        : `${num(d.value)} > max ${d.max}`;
+    row.Why = d.met ? `${num(d.value)} ≥ ${d.min}` : `${num(d.value)} < min ${d.min}`;
     return row;
   });
   console.table(rows);

@@ -14,7 +14,8 @@ npm install
 npm run dev        # http://localhost:5173 (also on your LAN, for testing on a phone)
 npm run build      # static site in dist/; host it on any web server or CDN
 npm run preview    # serve the production build locally
-npm run nutrients  # re-import data/nutrient-sheet.html into the app
+npm run nutrients  # re-import data/Commonly Fed Ingredients and Nutrients.xlsx into the app
+npm test           # nutrient data + scoring regression tests
 ```
 
 ## 50" portrait LED
@@ -51,22 +52,35 @@ with the screen's own background colour.
 
 ## Scoring
 
-For each AAFCO row of the chosen pet:
+Each picked ingredient is **50 g**, so the 2-ingredient bowl is 100 g. For each AAFCO row of the chosen pet:
 
 ```
-bowl value  = ingredient 1 value + ingredient 2 value      (100 g each, DM basis, AAFCO units)
-has it?     = bowl value >= minimum  AND  (no maximum OR bowl value <= maximum)
+bowl value  = (ingredient 1 value + ingredient 2 value) × 50 / 100     (per 100 g DM, same unit as the minimum)
+has it?     = bowl value >= minimum
 bowl score  = number of rows that pass
 ```
 
-- `src/data/requirements.ts`: the AAFCO tables. Kitten = **41**, Cat = **41** (client's list: each nutrient once,
-  Copper and Taurine use the extruded minimum, Met-Cys / Phe-Tyr / EPA+DHA not counted separately, adult alpha-linolenic
-  acid uses the kitten minimum). Puppy = **37**, Dog = **36** (each nutrient once: Met-Cys / Phe-Tyr / EPA+DHA not counted separately; ND rows are not counted; ratio rows such as Ca:P and the 30:1 fatty-acid ratio are not counted).
-- **Ingredient data** comes from the client sheet `data/nutrient-sheet.html` (per 100 g DM). To update it, replace that
-  file and run `npm run nutrients`. That regenerates `src/data/sheet.generated.ts` with exact values; never edit it by hand.
-  The importer fixes unit labels that don't match the numbers (each fix is marked `// sheet says "g"`), and blank/#N/A cells
-  count as 0. Met+Cys / Phe+Tyr / EPA+DHA use the combined row, or the sum of their parts when that row is blank.
-  Values are converted to AAFCO units (g→%, mg→mg/kg ×10, µg→mg/kg ÷100, IU→IU/kg ×10).
-- `src/lib/score.ts`: the calculation above.
+- **Source:** the client workbook `data/Commonly Fed Ingredients and Nutrients.xlsx`, tab **"Reference table"**. It gives the
+  AAFCO minimums (Puppy / Dog / Kitten / Cat) and every ingredient's value per 100 g DM, in the same unit per row, so no unit
+  conversion is needed. To update, replace the workbook and run `npm run nutrients`. That regenerates
+  `src/data/sheet.generated.ts`; never edit it by hand.
+- **Which rows count:** the rows the sheet marks orange ("ignore": Crude Protein, Crude Fat, Met+Cys, Phe+Tyr, Ca:P) are not
+  imported. A minimum of "Not Req." / "See …" is not counted for that pet (Taurine, ARA, Vitamin K, Biotin and retinol
+  are cat-only; dogs use total Vitamin A in RAE; adults have no ALA / EPA+DHA minimum). Result: Puppy **36**, Dog **34**,
+  Kitten **40**, Cat **38**. The sheet gives minimums only, so there are no maximums.
+- **Fish tile** = *Oil Sardine* (the fish in both the dog and the cat recipe ranges). To use Rohu or White Pomfret, change `COLUMNS` in
+  `scripts/import-nutrients.mjs` and re-run. The oils in the sheet have no tile and are not used.
+- `PORTION_G` in `src/data/ingredients.ts` sets the grams per ingredient (also shown as "(50 Gms)" over the Screen 4 artwork).
+- `src/lib/score.ts`: the calculation above. The full working is printed to the browser console on the result screen.
+
+## Testing
+
+`npm test` checks the imported data and the scoring: nutrient counts per pet, cat-only / growth-only nutrients, every
+ingredient value, the worked examples given to the client, known bowl scores, every ingredient pair (order, range,
+bowl value = (a + b) × 0.5) and the ingredient-picking rules. After importing a new client sheet, run it and update
+the expected numbers in `tests/scoring.test.ts` once they are checked.
+
+Landscape phones see a "rotate your phone" screen (the 9:16 game would be too small to tap); desktops and the
+portrait kiosk never do.
 
 Dev QA shortcut: `http://localhost:5173/?step=7&pet=kitten` jumps to any screen with sample data (dev builds only).

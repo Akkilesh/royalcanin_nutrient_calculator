@@ -1,37 +1,30 @@
 /**
- * Ingredient nutrient values, per 100 g of the ingredient on a DRY-MATTER basis.
- * Each value carries its unit; src/lib/score.ts converts it to the AAFCO unit:
- *   per 100 g DM:  g → %  (×1)    mg → %  (÷1000)   µg → mg/kg (÷100)
- *                  mg → mg/kg (×10)   IU → IU/kg (×10)
- *   already AAFCO: '%', 'mg/kg', 'IU/kg' are used as-is.
- * `null` = #N/A in the sheet → treated as 0 (the ingredient adds nothing for that nutrient).
+ * Ingredient nutrient values, per 100 g of the ingredient on a DRY-MATTER basis, in the same unit as
+ * the AAFCO minimum of that nutrient (g / mg / µg per 100 g DM, as labelled in the client sheet).
  *
- * Bowl scoring: bowl value = ingredient 1 + ingredient 2 → has the nutrient when
- * bowl value >= AAFCO minimum (and <= maximum, if any).
+ * Bowl scoring: the bowl is 2 ingredients × PORTION_G (50 g) = 100 g, so for each nutrient
+ *   bowl value = (ingredient 1 + ingredient 2) × 50 / 100      (per 100 g DM, same unit as the minimum)
+ *   has it     = bowl value >= AAFCO minimum
  *
- * SOURCE: data/nutrient-sheet.html (client sheet) → npm run nutrients → src/data/sheet.generated.ts.
- * Unit corrections applied by the importer are marked there with  // sheet says "<label>".
+ * SOURCE: data/Commonly Fed Ingredients and Nutrients.xlsx ("Reference table" tab)
+ *         → npm run nutrients → src/data/sheet.generated.ts.
  */
 
 import { SHEET } from './sheet.generated';
 
-export type Unit = 'g' | 'mg' | 'µg' | 'IU' | '%' | 'mg/kg' | 'IU/kg';
-export type Amount = readonly [value: number, unit: Unit] | null;
+/** Grams of each picked ingredient in the bowl (the sheet values are per 100 g). */
+export const PORTION_G = 50;
 
-/** Nutrients that appear in the AAFCO tables. */
+/** Nutrients in the client's Reference table (rows marked "ignore" are left out). */
 export type NutrientKey =
-  | 'protein' | 'arg' | 'his' | 'ile' | 'leu' | 'lys' | 'met' | 'metCys' | 'phe' | 'pheTyr' | 'thr' | 'trp' | 'val'
-  | 'fat' | 'linoleic' | 'ala' | 'ara' | 'epaDha'
+  | 'arg' | 'his' | 'ile' | 'leu' | 'lys' | 'met' | 'phe' | 'thr' | 'trp' | 'val' | 'taurine'
+  | 'linoleic' | 'ala' | 'epaDha' | 'ara'
   | 'ca' | 'p' | 'k' | 'na' | 'cl' | 'mg'
   | 'fe' | 'cu' | 'mn' | 'zn' | 'iodine' | 'se'
-  | 'vitA' | 'vitD' | 'vitE'
-  | 'vitK' | 'thiamin' | 'riboflavin' | 'pantothenic' | 'niacin' | 'pyridoxine' | 'folate' | 'biotin' | 'b12' | 'choline'
-  | 'taurine';
+  | 'vitA' | 'retinol' | 'vitD' | 'vitE' | 'vitK'
+  | 'thiamin' | 'riboflavin' | 'pantothenic' | 'niacin' | 'pyridoxine' | 'folate' | 'biotin' | 'b12' | 'choline';
 
-/** Extra sheet rows used to build combined AAFCO rows (Met+Cys, Phe+Tyr, EPA+DHA). */
-export type ComponentKey = 'cys' | 'tyr' | 'epa' | 'dha';
-
-export type Values = Partial<Record<NutrientKey | ComponentKey, Amount>>;
+export type Values = Record<NutrientKey, number>;
 
 export type IngredientId =
   | 'rice' | 'fish' | 'pumpkin' | 'carrot' | 'egg' | 'mutton'

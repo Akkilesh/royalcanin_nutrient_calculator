@@ -4,7 +4,7 @@ import { Checkbox } from '../components/Checkbox';
 import { DrawnTile } from '../components/DrawnTile';
 import { CtaButton } from '../components/CtaButton';
 import { ScreenFrame } from '../components/ScreenFrame';
-import { INGREDIENTS } from '../data/ingredients';
+import { INGREDIENTS, PORTION_G } from '../data/ingredients';
 import { at, ERROR_FONT, px, RED } from '../lib/layout';
 import type { Action, GameState } from '../state';
 
@@ -19,7 +19,13 @@ export function PickIngredients({ s, dispatch }: P) {
   return (
     <ScreenFrame n={4} label="Pick 2 ingredients">
       {INGREDIENTS.filter((i) => i.drawnTile).map((i) => (
-        <DrawnTile key={i.id} x={i.icon.x} y={i.icon.y} name={i.name} />
+        <DrawnTile key={i.id} x={i.icon.x} y={i.icon.y} name={i.name} grams={PORTION_G} />
+      ))}
+      {/* The artwork prints "(100 Gms)" under each tile: paint over that line with the real portion. */}
+      {INGREDIENTS.filter((i) => !i.drawnTile).map((i) => (
+        <span key={`g-${i.id}`} className="drawn-label portion-patch" style={{ ...at(i.icon.x - 130, i.icon.y + 176, 260, 52), fontSize: px(42) }} aria-hidden>
+          ({PORTION_G} Gms)
+        </span>
       ))}
       {INGREDIENTS.map((ing) => {
         const on = s.ingredients.includes(ing.id);
@@ -30,7 +36,7 @@ export function PickIngredients({ s, dispatch }: P) {
             type="button"
             className="hotspot"
             aria-pressed={on}
-            aria-label={`${ing.name}, 100 grams`}
+            aria-label={`${ing.name}, ${PORTION_G} grams`}
             style={at(x - 150, y - 115, 300, 420)}
             whileTap={{ scale: 0.95 }}
             onClick={() => { setError(null); dispatch({ type: 'toggleIngredient', id: ing.id }); }}

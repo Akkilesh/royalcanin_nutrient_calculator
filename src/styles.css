@@ -224,3 +224,17 @@ button { font: inherit; color: inherit; }
 
 /* App-drawn ingredient tile label (matches the artwork labels) */
 .drawn-label { color: var(--red); font-weight: 500; text-align: center; line-height: 1.12; letter-spacing: 0.01em; pointer-events: none; }
+/* Covers the "(100 Gms)" line printed in the Screen 4 artwork */
+.portion-patch { background: #fff; display: grid; place-items: center; line-height: 1; }
+
+/* Landscape phone: ask to rotate (touch screens that are wide and short; desktops and the portrait kiosk never match) */
+.rotate-hint { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .rotate-hint {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    background: var(--red); color: #fff; font-weight: 700; font-size: 22px; text-align: center; padding: 24px;
+  }
+  .rotate-hint__icon { font-size: 56px; line-height: 1; }
+  .stage { visibility: hidden; }
+}

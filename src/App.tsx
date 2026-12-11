@@ -10,15 +10,27 @@ import { initialState, reducer } from './state';
 
 const BUTTONS = ['ready_chef', 'get_started', 'build_bowl', 'submit', 'get_nutrional_score'];
 
+/**
+ * Preloaded images are kept referenced for the app's lifetime and decoded up front. A bare `new Image()`
+ * can be garbage-collected, and the browser then re-fetches or re-checks the file when its screen mounts,
+ * so the artwork would pop in after the screen appears (measured ~90 ms locally, longer on kiosk Wi-Fi).
+ */
+const preloaded: HTMLImageElement[] = [];
+function preload(src: string) {
+  const img = new Image();
+  img.src = src;
+  img.decode().catch(() => {}); // a failed decode just means it loads normally later
+  preloaded.push(img);
+}
+
 export default function App() {
   const [s, dispatch] = useReducer(reducer, undefined, initialState);
 
   // Warm the cache so every screen change is instant (important on the LED kiosk).
   useEffect(() => {
-    for (let n = 1; n <= 7; n++) {
-      new Image().src = screenSrc(n);
-    }
-    BUTTONS.forEach((b) => (new Image().src = asset(`${b}.png`)));
+    if (preloaded.length) return; // StrictMode runs effects twice in dev
+    for (let n = 1; n <= 7; n++) preload(screenSrc(n));
+    BUTTONS.forEach((b) => preload(asset(`${b}.png`)));
   }, []);
 
   // Letterbox colour follows the current screen so the 9:16 art blends into any display.
@@ -44,6 +56,12 @@ export default function App() {
 
   const props = { s, dispatch };
   return (
+    <>
+    {/* Landscape phones: the 9:16 game would be ~220 px wide with untappable fields, so ask to rotate (CSS shows it). */}
+    <div className="rotate-hint" role="alert">
+      <span className="rotate-hint__icon" aria-hidden>⟳</span>
+      <span>Please rotate your phone to portrait to play</span>
+    </div>
     <main className="stage">
       <AnimatePresence initial={false}>
         {s.step === 1 && <Welcome key={1} {...props} />}
@@ -55,5 +73,6 @@ export default function App() {
         {s.step === 7 && <Result key={7} {...props} />}
       </AnimatePresence>
     </main>
+    </>
   );
 }

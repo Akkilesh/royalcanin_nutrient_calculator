@@ -7,7 +7,8 @@
     "dev": "vite --host",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host",
-    "nutrients": "node scripts/import-nutrients.mjs"
+    "nutrients": "node scripts/import-nutrients.mjs",
+    "test": "rolldown tests/scoring.test.ts --platform node --format esm --external node:* -o node_modules/.cache/tests/scoring.test.mjs && node node_modules/.cache/tests/scoring.test.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
