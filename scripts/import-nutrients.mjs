@@ -1,6 +1,6 @@
 // Reads the client workbook ("Reference table" tab) and writes src/data/sheet.generated.ts.
 // Usage: npm run nutrients [-- path/to/workbook.xlsx]
-//        (default: data/Commonly Fed Ingredients and Nutrients.xlsx)
+//        (default: data/pleaae_refer_this_sheet.xlsx)
 //
 // The "Reference table" tab gives, per 100 g DM and in ONE unit per row (the unit in the row label):
 //   - the AAFCO minimum for Puppy / Dog / Kitten / Cat (columns D–G)
@@ -17,7 +17,7 @@ import { inflateRawSync } from 'node:zlib';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const src = path.resolve(root, process.argv[2] ?? 'data/Commonly Fed Ingredients and Nutrients.xlsx');
+const src = path.resolve(root, process.argv[2] ?? 'data/pleaae_refer_this_sheet.xlsx');
 const SHEET_NAME = 'Reference table';
 
 /* ---------- minimal .xlsx reader ---------- */

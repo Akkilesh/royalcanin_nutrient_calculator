@@ -6,7 +6,7 @@
  *   bowl value = (ingredient 1 + ingredient 2) × 50 / 100      (per 100 g DM, same unit as the minimum)
  *   has it     = bowl value >= AAFCO minimum
  *
- * SOURCE: data/Commonly Fed Ingredients and Nutrients.xlsx ("Reference table" tab)
+ * SOURCE: data/pleaae_refer_this_sheet.xlsx ("Reference table" tab)
  *         → npm run nutrients → src/data/sheet.generated.ts.
  */
 

@@ -14,7 +14,7 @@ npm install
 npm run dev        # http://localhost:5173 (also on your LAN, for testing on a phone)
 npm run build      # static site in dist/; host it on any web server or CDN
 npm run preview    # serve the production build locally
-npm run nutrients  # re-import data/Commonly Fed Ingredients and Nutrients.xlsx into the app
+npm run nutrients  # re-import data/pleaae_refer_this_sheet.xlsx into the app
 npm test           # nutrient data + scoring regression tests
 ```
 
@@ -60,7 +60,7 @@ has it?     = bowl value >= minimum
 bowl score  = number of rows that pass
 ```
 
-- **Source:** the client workbook `data/Commonly Fed Ingredients and Nutrients.xlsx`, tab **"Reference table"**. It gives the
+- **Source:** the client workbook `data/pleaae_refer_this_sheet.xlsx`, tab **"Reference table"**. It gives the
   AAFCO minimums (Puppy / Dog / Kitten / Cat) and every ingredient's value per 100 g DM, in the same unit per row, so no unit
   conversion is needed. To update, replace the workbook and run `npm run nutrients`. That regenerates
   `src/data/sheet.generated.ts`; never edit it by hand.

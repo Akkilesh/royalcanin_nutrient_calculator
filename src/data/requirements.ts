@@ -1,6 +1,6 @@
 /**
  * AAFCO minimums per pet, per 100 g DRY MATTER, from the client's Reference table
- * (data/Commonly Fed Ingredients and Nutrients.xlsx → npm run nutrients → sheet.generated.ts).
+ * (data/pleaae_refer_this_sheet.xlsx → npm run nutrients → sheet.generated.ts).
  *  - Puppy  = AAFCO Dog Growth      Dog = AAFCO Dog Adult
  *  - Kitten = AAFCO Cat Growth      Cat = AAFCO Cat Adult
  * A nutrient is counted for a pet only when the sheet gives that pet a number. "Not Req." (e.g. Taurine for dogs,
