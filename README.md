@@ -3,7 +3,7 @@
 An interactive 7-screen quiz. Players build a bowl from 2 ingredients, guess how many nutrients it has,
 and see how many AAFCO-required nutrients it actually covers. Runs on a **50" portrait LED** and on **phones**.
 
-**Stack:** Vite 8 · React 19 · TypeScript · Motion (animations) · self-hosted Barlow font. No backend.
+**Stack:** Vite 8 · React 19 · TypeScript · Motion (animations) · self-hosted Barlow font. No backend: game reports go to a Google Sheet.
 
 **Images:** `public/assets` holds the original artwork (`1.webp`–`7.webp`, button PNGs), served unchanged at every screen size.
 
@@ -42,6 +42,17 @@ Open the app once with `?kiosk=1` (remembered on that device; `?kiosk=0` turns i
 
 On every device (kiosk or not) the result screen returns to the welcome screen after 60 s if PLAY AGAIN is not tapped (`RESULT_TIMEOUT_MS` in `src/lib/kiosk.ts`).
 
+
+## Game report (Google Sheet)
+
+Every finished game is saved on the device and sent to a Google Sheet: date and time, device, pet name, pet type,
+breed, both ingredients, the guess, the score and the missing nutrients. A **Summary** tab totals it by pet type,
+device, bowl and day.
+
+- **Setup (once):** follow [`apps-script/README.md`](apps-script/README.md), then paste the Web app URL into `SHEET_URL`
+  in `src/lib/report.ts`. Until then games are only saved on the device.
+- **Offline:** games wait on the device and are sent when it is back online; re-sends never duplicate a row.
+- **On-device backup:** open the app with `?report=1` to see this device's games and download them as CSV.
 
 ## How it scales
 

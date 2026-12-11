@@ -1,8 +1,9 @@
 import { animate, motion, useMotionValue, useTransform } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CssButton } from '../components/CtaButton';
 import { ScreenFrame } from '../components/ScreenFrame';
-import { RESULT_TIMEOUT_MS } from '../lib/kiosk';
+import { IS_KIOSK, RESULT_TIMEOUT_MS } from '../lib/kiosk';
+import { buildPlayRecord, recordPlay } from '../lib/report';
 import { asset, at, px, RED } from '../lib/layout';
 import { logBowlCalculation } from '../lib/explain';
 import { scoreBowl } from '../lib/score';
@@ -97,6 +98,14 @@ export function Result({ s, dispatch }: P) {
   useEffect(() => {
     if (s.pet && score) logBowlCalculation(s.pet, s.ingredients, score, s.guess);
   }, [s.pet, s.ingredients, s.guess, score]);
+  // Report the game once (the ref survives React StrictMode's double effect run in dev).
+  const reported = useRef(false);
+  useEffect(() => {
+    if (reported.current || !s.pet || !score) return;
+    reported.current = true;
+    const device = IS_KIOSK ? 'Kiosk' : matchMedia('(pointer: coarse)').matches ? 'Phone' : 'Desktop';
+    recordPlay(buildPlayRecord({ name: s.name, pet: s.pet, breed: s.breed, ingredients: s.ingredients, guess: s.guess }, score, device));
+  }, [s.name, s.pet, s.breed, s.ingredients, s.guess, score]);
   // Back to the welcome screen if nobody taps PLAY AGAIN within 60 s (phone and kiosk alike).
   useEffect(() => {
     const t = setTimeout(() => dispatch({ type: 'reset' }), RESULT_TIMEOUT_MS);

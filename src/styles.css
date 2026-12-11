@@ -256,3 +256,24 @@ button { font: inherit; color: inherit; }
   .rotate-hint__icon { font-size: 56px; line-height: 1; }
   .stage { visibility: hidden; }
 }
+
+/* Hidden report page (?report=1): a normal scrolling page, not the 9:16 game stage */
+html.report, html.report body { background: #fff; overflow: auto; user-select: text; -webkit-user-select: text; }
+html.report.kiosk, html.report.kiosk * { cursor: auto !important; }
+html.report #root { display: block; }
+.report-page { padding: 24px; color: #222; font-size: 15px; }
+.report-page h1 { margin: 0 0 8px; color: var(--red); font-size: 26px; }
+.report-summary { margin: 0 0 16px; }
+.report-warn { color: #b45309; font-weight: 600; }
+.report-ok { color: #15803d; font-weight: 600; }
+.report-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
+.report-actions button {
+  padding: 10px 18px; border: 0; border-radius: 8px; background: var(--red); color: #fff; font-weight: 700; cursor: pointer;
+}
+.report-actions button:disabled { opacity: 0.5; cursor: default; }
+.report-actions a { color: var(--red); font-weight: 600; }
+.report-table-wrap { overflow-x: auto; }
+.report-table { border-collapse: collapse; width: 100%; }
+.report-table th, .report-table td { padding: 8px 10px; border-bottom: 1px solid #e5e5e5; text-align: left; vertical-align: top; white-space: nowrap; }
+.report-table th { position: sticky; top: 0; background: #fafafa; font-weight: 700; }
+.report-table td.report-missing { white-space: normal; min-width: 260px; color: #555; }
