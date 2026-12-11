@@ -17,10 +17,13 @@ interface Props {
   placeholder?: string;
   error?: string | null;
   maxLength?: number;
+  /** Optional formatting applied as the user types (same length in and out, e.g. capitalising words). */
+  format?: (v: string) => string;
 }
 
 /** Text input laid over the artwork. In kiosk mode it opens the on-screen keyboard. */
-export function TextField({ value, onChange, onSubmit, x, y, w, h, tone, label, placeholder, error, maxLength = 24 }: Props) {
+export function TextField({ value, onChange, onSubmit, x, y, w, h, tone, label, placeholder, error, maxLength = 24, format }: Props) {
+  const apply = (v: string) => (format ? format(v) : v);
   const [kbOpen, setKbOpen] = useState(false);
   // Shake when an error appears. (Never remount the input: that would drop focus and close the keyboard.)
   const [scope, animate] = useAnimate();
@@ -42,7 +45,18 @@ export function TextField({ value, onChange, onSubmit, x, y, w, h, tone, label, 
           enterKeyHint="next"
           inputMode={IS_KIOSK ? 'none' : 'text'}
           onFocus={() => IS_KIOSK && setKbOpen(true)}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            const el = e.target;
+            const v = apply(el.value);
+            if (v !== el.value) {
+              // Write the formatted text into the box ourselves and keep the cursor where it was,
+              // so editing in the middle of the name does not jump the cursor to the end.
+              const { selectionStart, selectionEnd } = el;
+              el.value = v;
+              el.setSelectionRange(selectionStart, selectionEnd);
+            }
+            onChange(v);
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               (e.target as HTMLInputElement).blur();
@@ -70,7 +84,7 @@ export function TextField({ value, onChange, onSubmit, x, y, w, h, tone, label, 
           <OnScreenKeyboard
             value={value}
             maxLength={maxLength}
-            onChange={onChange}
+            onChange={(v) => onChange(apply(v))}
             onDone={() => {
               setKbOpen(false);
               (document.activeElement as HTMLElement | null)?.blur();

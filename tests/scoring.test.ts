@@ -8,6 +8,7 @@ import { INGREDIENTS, INGREDIENT_BY_ID, PORTION_G, type IngredientId } from '../
 import { REQUIREMENTS, type PetType } from '../src/data/requirements';
 import { scoreBowl } from '../src/lib/score';
 import { INITIAL, reducer, type GameState } from '../src/state';
+import { capitalizeWords } from '../src/lib/text';
 
 const PETS: PetType[] = ['puppy', 'dog', 'kitten', 'cat'];
 const ids = INGREDIENTS.map((i) => i.id);
@@ -87,4 +88,16 @@ test('ingredient picking: max 2, third pick swaps the oldest, tap again unpicks,
   s = reducer(s, { type: 'toggleIngredient', id: 'egg' });
   assert.deepEqual(s.ingredients, ['fish']);
   assert.equal(reducer(s, { type: 'reset' }), INITIAL);
+});
+
+test('pet name: first letter of each word capitalised as typed', () => {
+  const cases: [string, string][] = [
+    ['bruno tino', 'Bruno Tino'], ['mashvilla', 'Mashvilla'], ['b', 'B'], ['bruno ', 'Bruno '], ['', ''],
+    ['mary-jane', 'Mary-Jane'], ['McDonald', 'McDonald'], ['DJ rex', 'DJ Rex'], ['dr. paws', 'Dr. Paws'],
+    ["d'artagnan", "D'artagnan"], ['zoë ñandú', 'Zoë Ñandú'], ['मोती', 'मोती'], ['  max  ', '  Max  '],
+  ];
+  for (const [input, out] of cases) {
+    assert.equal(capitalizeWords(input), out, input);
+    assert.equal(capitalizeWords(input).length, input.length, `length kept for "${input}"`);
+  }
 });

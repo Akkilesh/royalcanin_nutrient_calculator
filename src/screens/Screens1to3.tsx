@@ -6,6 +6,7 @@ import { ScreenFrame } from '../components/ScreenFrame';
 import { TextField } from '../components/TextField';
 import type { PetType } from '../data/requirements';
 import { at, ERROR_FONT, px } from '../lib/layout';
+import { capitalizeWords } from '../lib/text';
 import type { Action, GameState } from '../state';
 
 type P = { s: GameState; dispatch: React.Dispatch<Action> };
@@ -40,6 +41,7 @@ export function PetName({ s, dispatch }: P) {
         error={error}
         onChange={(v) => { setError(null); dispatch({ type: 'set', patch: { name: v } }); }}
         onSubmit={next}
+        format={capitalizeWords}
       />
       <CtaButton img="get_started" label="Get started" x={359} y={1510} w={734} onClick={next} />
     </ScreenFrame>
