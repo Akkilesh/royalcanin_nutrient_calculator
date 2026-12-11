@@ -46,9 +46,9 @@ test('a game becomes one record with everything the report needs', () => {
   assert.deepEqual([r.ingredient1, r.ingredient2], ['Fish', 'Rice']); // alphabetical
   assert.equal(r.guess, 20);
   assert.equal(r.met, score.met);
-  assert.equal(r.required, 36);
+  assert.equal(r.required, 37);
   assert.equal(r.covered.length + r.missing.length, 36);
-  assert.ok(Math.abs(r.scorePct - score.met / 36) < 0.001);
+  assert.ok(Math.abs(r.scorePct - score.met / 37) < 0.001);
   assert.ok(r.id.length >= 8);
   assert.notEqual(make().id, make().id);
 });
@@ -112,5 +112,5 @@ test('CSV has a header row and one row per game, with commas and quotes escaped'
   assert.equal(lines.length, 2);
   assert.ok(lines[0].startsWith('Date & time,Device,Pet name,Pet type,Breed'));
   assert.ok(lines[1].includes('"Shih Tzu, ""Toy"""'));
-  assert.ok(lines[1].includes(`${r.met},36,`));
+  assert.ok(lines[1].includes(`${r.met},37,`));
 });

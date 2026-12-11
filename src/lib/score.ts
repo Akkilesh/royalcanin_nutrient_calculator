@@ -21,6 +21,9 @@ export interface BowlScore {
   details: NutrientResult[];
 }
 
+/** Fixed "out of" total shown to players: 37 for dogs/puppies, 41 for cats/kittens. */
+export const REQUIRED_TOTAL: Record<PetType, number> = { puppy: 37, dog: 37, kitten: 41, cat: 41 };
+
 /**
  * For every AAFCO row of the pet's life stage:
  *   bowl value   = Σ ingredient value × 50/100   (2 × 50 g = a 100 g bowl, so the units match the minimum)
@@ -31,5 +34,5 @@ export function scoreBowl(pet: PetType, ids: IngredientId[]): BowlScore {
     const value = ids.reduce((sum, id) => sum + ingredientValue(INGREDIENT_BY_ID[id].values, r), 0);
     return { ...r, value, met: value >= r.min };
   });
-  return { required: details.length, met: details.filter((d) => d.met).length, details };
+  return { required: REQUIRED_TOTAL[pet], met: details.filter((d) => d.met).length, details };
 }
