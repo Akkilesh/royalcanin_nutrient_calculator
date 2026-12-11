@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CssButton } from '../components/CtaButton';
 import { ScreenFrame } from '../components/ScreenFrame';
 import { RESULT_TIMEOUT_MS } from '../lib/kiosk';
-import { at, px, RED } from '../lib/layout';
+import { asset, at, px, RED } from '../lib/layout';
 import { logBowlCalculation } from '../lib/explain';
 import { scoreBowl } from '../lib/score';
 import type { Action, GameState } from '../state';
@@ -123,7 +123,26 @@ export function Result({ s, dispatch }: P) {
         <span> nutrients</span>
       </motion.div>
 
-      <CssButton label="PLAY AGAIN" x={410} y={2200} w={630} h={180} delay={2.2} onClick={() => dispatch({ type: 'reset' })} />
+      <motion.div
+        className="qr-block"
+        style={at((1449 - 600) / 2, 1780, 600)}
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 1.9, type: 'spring', damping: 16, stiffness: 200 }}
+      >
+        <img
+          className="qr-code"
+          src={asset('qr-code.png')}
+          alt="QR code: visit Royal Canin India"
+          draggable={false}
+          style={{ width: px(360), height: px(360) }}
+        />
+        <p className="qr-caption" style={{ fontSize: px(56), marginTop: px(16) }}>
+          Scan to know more
+        </p>
+      </motion.div>
+
+      <CssButton label="PLAY AGAIN" x={410} y={2290} w={630} h={180} delay={2.2} onClick={() => dispatch({ type: 'reset' })} />
     </ScreenFrame>
   );
 }

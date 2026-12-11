@@ -179,6 +179,24 @@ button { font: inherit; color: inherit; }
 }
 .num-box--inline { position: relative; flex: none; }
 .patch { background: var(--red); }
+.qr-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.qr-caption {
+  margin: 0;
+  color: #fff;
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: center;
+}
+.qr-code {
+  display: block;
+  background: #fff;
+  border-radius: calc(var(--u) * 24);
+  user-select: none;
+}
 .needs-line {
   display: flex;
   align-items: center;
